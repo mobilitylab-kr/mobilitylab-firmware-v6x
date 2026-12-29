@@ -1,0 +1,6 @@
+release/*.px4
+release/*.apj
+__pycache__/
+*.log
+*.bin
+*.elf

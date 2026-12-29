@@ -1,0 +1,67 @@
+# Hardware-independent safety defaults for the restricted qualification
+# candidate. Frame geometry, ESC, motor and tuning values are
+# deliberately absent and must be configured and qualified on the final
+# airframe.
+
+AHRS_ORIENTATION,0
+
+# Enable all three populated ICM-45686 devices for estimation. Three EKF3
+# lanes require on-board startup, memory and scheduling-load qualification.
+INS_USE,1
+INS_USE2,1
+INS_USE3,1
+AHRS_EKF_TYPE,3
+EK3_ENABLE,1
+EK3_IMU_MASK,7
+
+# Standard GPS horizontal position/velocity and vertical velocity, barometer
+# height and compass yaw. Retained diagnostic None sources need live review.
+EK3_SRC1_POSXY,3
+EK3_SRC1_VELXY,3
+EK3_SRC1_POSZ,1
+EK3_SRC1_VELZ,3
+EK3_SRC1_YAW,1
+
+# Device IDs, compass priority and calibration remain auto-detected or
+# measured on the assembled board; no instance-specific values belong here.
+COMPASS_ENABLE,1
+
+BRD_IO_ENABLE,1
+# Select the DShot-capable F103 firmware. Motor output remains PWM by default.
+# This IO firmware does not support PPM input.
+BRD_IO_DSHOT,1
+BRD_SAFETY_DEFLT,1
+BRD_SAFETY_MASK,0
+SERVO_GPIO_MASK,0
+
+ARMING_SKIPCHK,0
+ARMING_NEED_LOC,1
+
+# SD file logging plus the existing MAVLink backend. Previously saved
+# LOG_BACKEND_TYPE=2 must be changed explicitly to 3 to enable SD logging.
+# Back up a used card first: the upstream logger rotates old /APM/LOGS files.
+# Logging while disarmed captures startup and pre-arm evidence.
+LOG_BACKEND_TYPE,3
+LOG_DISARMED,1
+LOG_MAV_RATEMAX,10
+LOG_REPLAY,0
+
+# Previously verified Here3+ CAN1 transport settings. GPS1_CAN_NODEID is a
+# read-only detection result and is deliberately not embedded here. Compass
+# detection, ordering and orientation still require final-assembly
+# qualification.
+CAN_P1_DRIVER,1
+CAN_P1_BITRATE,1000000
+CAN_D1_PROTOCOL,1
+GPS1_TYPE,9
+
+# POWER 1 is on logical I2C bus 1. Probe the INA2XX driver address list.
+# Match shunt resistance and current range to the fitted power module.
+BATT_MONITOR,21
+BATT_I2C_BUS,1
+BATT_I2C_ADDR,0
+
+# Enable the onboard LAN8742A and obtain an address from a DHCP server.
+# Leave network serial ports unconfigured until the bench endpoint is known.
+NET_ENABLE,1
+NET_DHCP,1

@@ -1,0 +1,23 @@
+--- a/libraries/AP_HAL_ChibiOS/hwdef/ACROXAR-V6X-FMUM/hwdef.dat
++++ b/libraries/AP_HAL_ChibiOS/hwdef/ACROXAR-V6X-FMUM/hwdef.dat
+@@ -258,6 +258,9 @@
+ BARO BMP581 I2C:0:0x46
+ BARO BMP581 I2C:0:0x47
+ COMPASS RM3100 I2C:0:0x20 false ROTATION_NONE
++# MOBILITYLAB fix: on-board RM3100 Z coil is wired with reversed polarity
++# (bench tilt test 2026-12-15: Z-only inversion). Negate Z in the driver.
++define AP_RM3100_REVERSAL_MASK 4
+ define AP_COMPASS_RM3100_INTERNAL_BUS_PROBING_ENABLED 0
+ define AP_COMPASS_PROBING_ENABLED 1
+ define AP_COMPASS_INTERNAL_BUS_PROBING_ENABLED 0
+--- a/ArduCopter/version.h
++++ b/ArduCopter/version.h
+@@ -6,7 +6,7 @@
+ 
+ #include "ap_version.h"
+ 
+-#define THISFIRMWARE "ArduCopter V4.7.3"
++#define THISFIRMWARE "ArduCopter V4.7.3-zfix"
+ 
+ // the following line is parsed by the autotest scripts
+ #define FIRMWARE_VERSION 4,7,3,FIRMWARE_VERSION_TYPE_OFFICIAL

@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+# Fake git: answers "rev-parse [--short=N] HEAD" from source-lock.json (source tarball has no .git)
+import sys, os, json
+ROOT=os.path.expanduser('~/acroxar_src/ACROXAR-V6X-9a0141ae')
+LOCK=os.path.expanduser('~/acroxar_src/source-lock.json')
+a=sys.argv[1:]
+if a and a[0]=='rev-parse' and a[-1]=='HEAD':
+    c=json.load(open(LOCK))['commits']
+    rel=os.path.relpath(os.getcwd(),ROOT)
+    key='.' if rel=='.' else rel.rstrip('/')+'/'
+    h=c.get(key)
+    if not h: sys.stderr.write('no hash for '+key+'\n'); sys.exit(1)
+    n=40
+    for x in a:
+        if x.startswith('--short'): n=int(x.split('=')[1]) if '=' in x else 7
+    print(h[:n]); sys.exit(0)
+sys.stderr.write('fakegit: unsupported '+' '.join(a)+'\n'); sys.exit(1)
