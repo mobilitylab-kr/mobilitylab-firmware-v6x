@@ -1,28 +1,95 @@
 # MOBILITYLAB V6X 펌웨어 (ACROXAR V6X)
 
-펌웨어 파일은 이 저장소의 **Releases**에 올리고, 여기에는 수정 내용(패치)과 도구만 둡니다.
+ACROXAR V6X 비행 컨트롤러(FC)에 올리는 펌웨어입니다. 이 보드는 Pixhawk 6X와 비슷한 V6X 계열이지만 센서 구성과 나침반 배선이 달라, 전용으로 맞춘 펌웨어가 필요합니다.
 
-| 펌웨어 | 버전 | 사용 기체 | 상태 |
-|---|---|---|---|
-| PX4 | v1.18.0-ml1 | #8, #9, #10 | 재부팅 시험 통과, **비행 시험 전** |
-| ArduPilot Copter | 4.7.3-zfix | #1 ~ #7 | #1, #2, #3 비행함 |
+PX4와 ArduPilot 두 가지가 있고, **보드에는 둘 중 하나만** 올립니다.
+
+## 어떤 걸 받아야 하나요?
+
+| | ArduPilot Copter 4.7.3-zfix | PX4 v1.18.0-ml1 |
+|---|---|---|
+| 상태 | **비행에 사용함** (기체 3대) | **시험판, 비행 시험 전** |
+| 용도 | 일반 멀티콥터 비행 | PX4 전환 시험, 탠덤 헬기 개발 |
+| 파일 | `acroxar-copter-4.7.3-zfix.apj` | `acroxar-px4-v1.18.0-ml1.px4` |
+| 받기 | [릴리스](https://github.com/mobilitylab-kr/mobilitylab-firmware-v6x/releases/tag/copter-4.7.3-zfix) | [릴리스](https://github.com/mobilitylab-kr/mobilitylab-firmware-v6x/releases/tag/px4-v1.18.0-ml1) |
+
+## 대상 보드
+
+| 부품 | 내용 |
+|---|---|
+| MCU | STM32H753, 플래시 2 MB |
+| IMU | ICM-45686 3개 |
+| 기압계 | BMP581 2개 |
+| 나침반 | 내장 RM3100 1개 (외장 GPS의 나침반도 사용 가능) |
+| 모터·서보 출력 | MAIN 8개(IO 칩), AUX 8개(메인 칩) |
+| 기타 | CAN, 이더넷, microSD, 텔레메트리 포트 |
+
+**다른 V6X 보드에는 올리지 마세요.** Pixhawk 6X 같은 보드는 센서와 나침반 방향이 다릅니다.
+
+## 원본에서 바꾼 것
+
+### 공통: 나침반 Z축 보정
+이 보드의 내장 나침반은 Z축(위아래) 값의 부호가 반대로 나옵니다. 보정하지 않으면 기체가 기울 때 방향(기수각)이 크게 틀어집니다. 설정으로는 고칠 수 없어 펌웨어에서 부호를 바로잡았습니다.
+
+### PX4 v1.18.0-ml1
+- **전용 보드 설정:** `mobilitylab_acroxar-v6x`를 추가하고 위 센서에 맞췄습니다.
+- **CPU 400 MHz:** PX4 기본값 480 MHz에서는 이 보드의 칩(rev Y)이 작동 중 멈춰서 낮췄습니다. 변경 후 재부팅 시험에서 보드 2대가 15회씩 오류 없이 통과했습니다.
+- **탠덤 헬기 믹서:** 앞뒤 로터 헬기용 제어를 추가했습니다(기체 번호 16002). 계산 테스트만 했습니다.
+- **뺀 기능:** 플래시 용량 때문에 고정익과 VTOL 제어를 뺐습니다. **QGC 기체 목록에 비행기와 VTOL이 보여도 사용할 수 없습니다.**
+
+### ArduPilot Copter 4.7.3-zfix
+- Acrosa가 제공한 4.7.3 r05에 나침반 보정만 추가했습니다. 다른 동작은 같습니다.
+
+## 설치 방법
+
+> 프로펠러를 빼고 진행하세요. PX4와 ArduPilot을 서로 바꾸면 **기존 설정이 모두 지워집니다.** 먼저 QGroundControl(QGC)에서 파라미터를 파일로 저장하고 SD카드도 백업하세요.
+
+1. 릴리스에서 펌웨어 파일을 받습니다. `Source code` 파일은 펌웨어가 아닙니다.
+2. QGC에서 **Vehicle Setup → Firmware**를 엽니다.
+3. FC를 USB로 연결합니다. 이미 연결돼 있으면 뽑았다가 다시 꽂습니다.
+4. **Advanced settings**를 켜고 **Custom firmware file**을 고른 뒤 확인을 누릅니다.
+5. 받은 파일을 선택하고 끝날 때까지 USB를 뽑지 않습니다.
+6. 재부팅 후 연결되는지 확인합니다. PX4는 다시 연결되기까지 30초쯤 걸릴 수 있습니다.
+
+파일이 온전한지 확인하려면 릴리스의 `SHA256SUMS`와 비교하세요.
+
+## 설치 후 꼭 할 것
+펌웨어에는 보정값과 기체별 설정이 들어 있지 않습니다.
+
+1. **기체 종류** 선택 (PX4 X500은 4019)
+2. **자이로, 가속도계, 나침반, 조종기** 보정
+3. **비행 모드, 시동, 킬 스위치** 지정
+4. **배터리** 셀 수와 전압, 부족할 때의 동작 설정. PX4 기본값은 **경고만** 합니다.
+5. 프로펠러를 뺀 상태로 **모터 순서와 회전 방향** 확인
+6. 기체를 손으로 기울여 QGC 화면의 자세가 같은 방향으로 움직이는지 확인
 
 ## 주의
-- CPU는 400 MHz여야 합니다. 480 MHz로 빌드하면 멈춥니다(STM32H753 rev Y).
-- 다른 기체에서 쓰던 SD카드는 첫 PX4 부팅 전에 `parameters_backup.bson`과 `dataman`을 치우세요. 그 기체의 설정이 들어옵니다.
-- 탠덤 헬기 믹서는 실물 시험 전입니다.
-- 보정값과 기체별 설정은 펌웨어에 들어 있지 않습니다.
+- **SD카드 (PX4):** 다른 기체에서 쓰던 카드를 꽂고 처음 켜면 그 기체의 설정이 들어올 수 있습니다. 첫 부팅 전에 카드의 `parameters_backup.bson`과 `dataman`을 치우세요. 읽을 수 없는 카드는 자동으로 포맷되니 필요한 자료는 미리 백업하세요.
+- **미션 저장 (PX4):** 기본 설정에서는 미션이 메모리에만 저장되어 전원을 끄면 사라집니다. SD카드에 저장하려면 `SYS_DM_BACKEND`를 0으로 바꾸고 재부팅하세요.
+- **탠덤 헬기:** 실물 시험 전이므로 비행에 쓰지 마세요.
+- **직접 빌드할 때:** CPU 속도를 400 MHz로 유지하세요.
 
-## PX4 (`px4/`)
-PX4 v1.18.0 + `acroxar-px4-v1.18.0.patch`. 빌드: `px4/build.sh 작업폴더`
-- `mobilitylab_acroxar-v6x` 보드 추가 (400 MHz)
-- 나침반 RM3100 Z축 반전 보정, 보드 ID 고정
-- 탠덤 헬기 믹서 (CA_AIRFRAME 16, 기체 16002)
+## 알려진 문제 (PX4 v1.18.0-ml1)
+- USB에 연결하면 제조사 이름이 "Auterion"으로 나옵니다. 원본 설정이 남은 것으로, Auterion 제품이 아닙니다.
+- 펌웨어 버전이 수정 전 이름인 `v1.18.0`으로 표시됩니다.
 
-## ArduPilot (`ardupilot/`)
-Acrosa 4.7.3 r05 소스(9a0141ae) + `acroxar-copter-4.7.3-zfix.patch` (나침반 Z축 보정, 버전 이름).
-빌드에는 Acrosa 원본 소스가 따로 필요합니다. `build.sh`의 경로는 만든 노트북 기준입니다.
+## 저장소 구성
 
-## 라이선스
-PX4는 BSD-3-Clause(`px4/LICENSE.PX4`), ArduPilot은 GPLv3(`ardupilot/COPYING.txt`)입니다.
-ArduPilot 펌웨어를 외부에 주면 해당 소스 전체도 제공해야 합니다.
+| 폴더 | 내용 |
+|---|---|
+| `px4/` | PX4 v1.18.0 수정 패치, 빌드 스크립트 |
+| `ardupilot/` | ArduPilot 수정 패치, 보드 설정, 빌드 스크립트 |
+| `tools/` | 파라미터 백업, 공통 설정, 모터 테스트, 재부팅 시험 도구 |
+| `release/` | 펌웨어 해시값 (펌웨어 파일은 Releases에 있음) |
+
+버전별 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+
+## 직접 빌드하기
+- **PX4:** `arm-none-eabi-gcc` 13.2를 설치한 뒤 `px4/build.sh 작업폴더`를 실행합니다. PX4 원본을 받아 패치를 적용하고 빌드합니다.
+- **ArduPilot:** Acrosa 4.7.3 r05 소스(9a0141ae)에 `ardupilot/acroxar-copter-4.7.3-zfix.patch`를 적용합니다. 이 소스는 아직 저장소에 없고, `build.sh`의 경로는 환경에 맞게 고쳐야 합니다.
+
+## 라이선스와 책임
+- PX4: BSD-3-Clause ([`px4/LICENSE.PX4`](px4/LICENSE.PX4))
+- ArduPilot: GPLv3 ([`ardupilot/COPYING.txt`](ardupilot/COPYING.txt))
+
+PX4, ArduPilot, Auterion, Holybro의 공식 펌웨어가 아닙니다. 보증 없이 제공되며, 비행 전 점검과 안전은 사용자가 책임져야 합니다.
