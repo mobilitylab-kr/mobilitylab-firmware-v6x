@@ -8,7 +8,6 @@
 | ArduPilot Copter | 4.7.3-zfix | #1 ~ #7 | #1, #2, #3 비행함 |
 
 ## 주의
-- 보드 번호가 65535라서 PODRISE용 파일과 섞여도 QGC가 막아주지 못합니다. 파일 이름을 확인하세요.
 - CPU는 400 MHz여야 합니다. 480 MHz로 빌드하면 멈춥니다(STM32H753 rev Y).
 - 다른 기체에서 쓰던 SD카드는 첫 PX4 부팅 전에 `parameters_backup.bson`과 `dataman`을 치우세요. 그 기체의 설정이 들어옵니다.
 - 탠덤 헬기 믹서는 실물 시험 전입니다.
